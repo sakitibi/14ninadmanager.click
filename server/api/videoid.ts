@@ -1,42 +1,31 @@
-export default defineEventHandler(async (event: any) => {
+import type { H3Event } from "h3";
+
+export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerRequest>) => {
     setResponseHeaders(event, {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS', // OPTIONSも明示的に許可
+        'Access-Control-Allow-Methods': 'GET',
         'Access-Control-Allow-Headers': 'Content-Type',
-    })
+        'Content-Type': 'video/mp4'
+    });
 
-    if (event.node.req.method === 'OPTIONS') {
-        setResponseStatus(event, 204) // 204 No Content
-        return '' // 空のレスポンスを返して終了
-    }
+    const query = getQuery(event);
+    const yid: string = Array.isArray(query.yid) ? query.yid[0] : query.yid;
 
-    const body = await readBody(event)
-    console.log("body: ", body);
-    
-    const response = await fetch("https://asakura-wiki.vercel.app/api/youtube/playlists", {
+    const res1 = await fetch("https://turboscribe.ai/_htmx/NCN20gAEkZMBzQPXkQc", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "content-type": "application/json",
         },
-        body: JSON.stringify({urls: body})
-    })
-    
-    const data = await response.json();
-    let videoIdArray: string[] = [];
-    let videoLengthArray: number[] = [];
-    
-    for (let i = 0; i < data.length; i++) {
-        // オプショナルチェイニング (?.) を入れておくと、万が一YouTube側のデータ構造が変わった時に即死（500エラー）するのを防げます
-        const playlistVideo = data[i]?.contents?.twoColumnBrowseResultsRenderer?.tabs?.[0]?.tabRenderer?.content?.sectionListRenderer?.contents?.[0]?.itemSectionRenderer?.contents?.[0]?.playlistVideoListRenderer?.contents?.[0]?.playlistVideoRenderer;
-        
-        if (playlistVideo) {
-            videoIdArray.push(playlistVideo.videoId);
-            videoLengthArray.push(parseInt(playlistVideo.lengthSeconds || '0') + 2);
-        }
-    }
-    
-    return {
-        src: videoIdArray,
-        times: videoLengthArray
-    };
+        body: JSON.stringify({
+            "url": `https://www.youtube.com/watch?v=${yid}`
+        }),
+    });
+    const body1:string = await res1.text();
+    const trimed = body1.replaceAll("&amp;", "&");
+    const videoURL = trimed.slice(118, trimed.indexOf("\" rel=\"nofollow noreferrer"));
+
+    const res2 = await fetch(videoURL);
+    const body2 = await res2.arrayBuffer();
+
+    return body2
 });
