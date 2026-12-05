@@ -28,13 +28,25 @@ export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerR
             method: "POST",
             headers: {
                 "content-type": "application/json",
+                "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
             },
             body: JSON.stringify({
                 "url": `https://www.youtube.com/watch?v=${yid}`
             }),
         });
+        console.log('TurboScribe response status:', res1.status, res1.statusText);
+
+        if (!res1.ok) {
+            const errorText = await res1.text();
+            console.error('TurboScribe error body:', errorText);
+            throw createError({
+                statusCode: 500,
+                statusMessage: `TurboScribe rejected the request with status ${res1.status}`,
+            });
+        }
+
         const body1: string = await res1.text();
-        console.log('TurboScribe response body1:', body1);
+        console.log('TurboScribe body1 length:', body1 ? body1.length : 'body1 is empty/undefined');
 
         const trimed = body1.replaceAll("&amp;", "&");
         
