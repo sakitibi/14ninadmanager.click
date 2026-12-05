@@ -11,6 +11,13 @@ export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerR
     const query = getQuery(event);
     const yid: string = Array.isArray(query.yid) ? query.yid[0] : query.yid;
 
+    if (!yid) {
+        throw createError({
+            statusCode: 400,
+            statusMessage: 'Missing required query parameter: yid',
+        });
+    }
+
     const res1 = await fetch("https://turboscribe.ai/_htmx/NCN20gAEkZMBzQPXkQc", {
         method: "POST",
         headers: {
