@@ -34,13 +34,15 @@ export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerR
             }),
         });
         const body1: string = await res1.text();
+        console.log('TurboScribe response body1:', body1);
+
         const trimed = body1.replaceAll("&amp;", "&");
         
         const targetIndex = trimed.indexOf("\" rel=\"nofollow noreferrer");
         if (targetIndex === -1) {
             throw createError({
                 statusCode: 500,
-                statusMessage: 'Failed to parse video URL from response body',
+                statusMessage: `Failed to parse video URL from response body. Response was: ${body1.slice(0, 200)}`, // 先頭200文字をログメッセージに含める
             });
         }
 
