@@ -24,21 +24,7 @@ export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerR
             });
         }
 
-        const { format = 'mp4' } = getQuery(event);
-
-        const url = `https://www.youtube.com/watch?v=${yid}`;
-
-        const stream = ytdl(url, {
-            filter: format === 'mp3' ? 'audioonly' : 'videoandaudio',
-        });
-
-        event.node.res.setHeader(
-            'Content-Disposition',
-            `attachment; filename="${yid}.${format}"`
-        );
-        event.node.res.setHeader('Content-Type', format === 'mp3' ? 'audio/mpeg' : 'video/mp4');
-
-        return sendStream(event, stream);
+        return yid;
 
     } catch (error: any) {
         console.error('>>> Catched error inside handler:', error);
