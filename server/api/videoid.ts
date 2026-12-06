@@ -1,5 +1,5 @@
 import type { H3Event } from "h3";
-import { youtubeDl } from "youtube-dl-exec";
+import ytdl from 'ytdl-core';
 
 export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerRequest>) => {
     console.log('>>> Handler function entered successfully!');
@@ -24,8 +24,21 @@ export default defineEventHandler(async (event: H3Event<globalThis.EventHandlerR
             });
         }
 
-        const res = await youtubeDl(`https://youtube.com/watch?v=${yid}`);
-        return res;
+        const { format = 'mp4' } = getQuery(event);
+
+        const url = `https://www.youtube.com/watch?v=${yid}`;
+
+        const stream = ytdl(url, {
+            filter: format === 'mp3' ? 'audioonly' : 'videoandaudio',
+        });
+
+        event.node.res.setHeader(
+            'Content-Disposition',
+            `attachment; filename="${yid}.${format}"`
+        );
+        event.node.res.setHeader('Content-Type', format === 'mp3' ? 'audio/mpeg' : 'video/mp4');
+
+        return sendStream(event, stream);
 
     } catch (error: any) {
         console.error('>>> Catched error inside handler:', error);
